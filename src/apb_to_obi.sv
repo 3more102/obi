@@ -69,7 +69,7 @@ module apb_to_obi #(
 
   if (ObiCfg.OptionalCfg.UseMemtype) begin : gen_memtype
     // Tie to default.
-    assign obi_req_o.a.a_optional.atop = obi_pkg::DefaultMemtype;
+    assign obi_req_o.a.a_optional.memtype = obi_pkg::DefaultMemtype;
   end
 
   if (ObiCfg.OptionalCfg.UseProt) begin : gen_prot
