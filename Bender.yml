@@ -40,3 +40,4 @@ sources:
       - src/test/tb_obi_xbar.sv
       - src/test/atop_golden_mem_pkg.sv
       - src/test/tb_obi_atop_resolver.sv
+      - src/test/tb_obi_to_apb_ready.sv

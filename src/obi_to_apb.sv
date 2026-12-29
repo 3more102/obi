@@ -88,7 +88,10 @@ module obi_to_apb #(
         we_q <= 1'b0;
         be_q <= '0;
       end else begin
-        tsxn_in_progress <= apb_req_o.psel & ~apb_rsp_i.pready;
+        // PREADY is meaningful only in the ACCESS phase. Always enter
+        // ACCESS after SETUP, including for peripherals tying PREADY high.
+        tsxn_in_progress <= apb_req_o.psel &
+                            ~(apb_req_o.penable & apb_rsp_i.pready);
         if (obi_req_i.req & obi_rsp_o.gnt) begin
           aid_q <= obi_req_i.a.aid;
           addr_q <= obi_req_i.a.addr;
@@ -114,8 +117,10 @@ module obi_to_apb #(
     logic psel_q;
     assign apb_req_o.psel = obi_req_i.req;
     assign apb_req_o.penable = psel_q;
-    assign obi_rsp_o.gnt = apb_rsp_i.pready;
-    assign obi_rsp_o.rvalid = apb_rsp_i.pready;
+    // No OBI transfer completes until the selected APB ACCESS
+    // phase finishes. PREADY during IDLE or SETUP is not a response.
+    assign obi_rsp_o.gnt = apb_req_o.psel & apb_req_o.penable & apb_rsp_i.pready;
+    assign obi_rsp_o.rvalid = obi_rsp_o.gnt;
     // Mirror AID to RID
     assign obi_rsp_o.r.rid = obi_req_i.a.aid;
     assign addr = obi_req_i.a.addr;
@@ -132,7 +137,7 @@ module obi_to_apb #(
       if (!rst_ni) begin
         psel_q <= 1'b0;
       end else begin
-        psel_q <= obi_req_i.req & ~apb_rsp_i.pready;
+        psel_q <= obi_req_i.req & ~(psel_q & apb_rsp_i.pready);
       end
     end
   end
